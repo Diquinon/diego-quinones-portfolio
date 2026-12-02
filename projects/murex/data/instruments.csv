@@ -1,0 +1,5 @@
+instrument_id,product_type,instrument_name,base_currency,quote_currency,maturity_date
+INS001,FX_SPOT,USD/COP Spot,USD,COP,
+INS002,FX_FORWARD,EUR/USD Forward,EUR,USD,2027-03-31
+INS003,FIXED_INCOME,Colombia Gov Bond 2030,COP,,2030-07-24
+INS004,IRS,COP Fixed-Float Swap,COP,,2028-12-15

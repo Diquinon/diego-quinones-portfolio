@@ -1,0 +1,5 @@
+counterparty_id,counterparty_name,counterparty_type,country_code
+CP001,Andes Commercial Bank,BANK,CO
+CP002,Northstar Capital Ltd,FUND,GB
+CP003,Rio Plata Energy,CORPORATE,BR
+CP004,Pacific Treasury Group,CORPORATE,CL
