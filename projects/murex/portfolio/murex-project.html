@@ -1,77 +1,881 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="MUREX DataMart & Financial Reporting: demostración de Data Engineering, reporting financiero, conciliación y análisis de riesgo con datos sintéticos.">
 <title>MUREX DataMart & Financial Reporting | Diego Quiñones</title>
+
 <style>
-:root{--bg:#071b19;--panel:#102b28;--panel2:#153632;--line:#28534d;--text:#eefaf7;--muted:#a9c7c0;--teal:#31d6c5;--cyan:#39bce8;--gold:#ffb45c}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#123b36 0,transparent 38%),var(--bg);color:var(--text);font:16px/1.6 Inter,Segoe UI,Arial,sans-serif}
-main{max-width:1120px;margin:auto;padding:34px 22px 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:34px}.brand{font-weight:800;letter-spacing:.08em}.brand span{color:var(--teal)}button,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:999px;padding:10px 16px;cursor:pointer;text-decoration:none;font-weight:700}
-.hero{padding:34px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(120deg,#123b36,#102b35);box-shadow:0 18px 60px #0005}
-.eyebrow{color:var(--teal);font-size:.78rem;letter-spacing:.16em;font-weight:800;text-transform:uppercase}
-h1{font-size:clamp(2.1rem,5vw,4rem);line-height:1.05;margin:12px 0}h1 span{color:var(--teal)}h2{margin:0 0 12px;font-size:1.5rem}h3{margin:0 0 8px}.lead{max-width:800px;color:#d5e8e3;font-size:1.1rem}
-.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.tag{border:1px solid #39766c;border-radius:999px;padding:5px 11px;color:#bff8ed;font-size:.82rem}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}.kpi{font-size:2rem;font-weight:800;color:var(--teal)}.muted{color:var(--muted)}section{margin-top:34px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.step{background:var(--panel2);border:1px solid var(--line);padding:12px 14px;border-radius:12px}.arrow{color:var(--teal);font-weight:900}
-table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--teal);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}td{color:#e0efeb}.status{color:var(--gold);font-weight:700}.sql{background:#061311;border:1px solid var(--line);padding:18px;border-radius:14px;overflow:auto;color:#b9f3e8;font: .88rem/1.6 Consolas,monospace}
-.note{border-left:3px solid var(--gold);padding:12px 16px;background:#30271955;color:#f4dfc4;border-radius:0 12px 12px 0}.footer{margin-top:42px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-[hidden]{display:none!important}@media(max-width:760px){.grid,.two{grid-template-columns:1fr}.hero{padding:24px}.top{align-items:flex-start}}
+:root {
+    --bg: #07131f;
+    --panel: #142538;
+    --panel2: #1b3046;
+    --line: #30465d;
+    --text: #eef5fc;
+    --muted: #a9bacb;
+    --cyan: #35c5e8;
+    --blue: #4b8ff7;
+    --gold: #e9b64c;
+    --green: #35bd91;
+    --red: #e66b78;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+    margin: 0;
+    background:
+        radial-gradient(circle at 15% 0%, #173550 0, transparent 38%),
+        var(--bg);
+    color: var(--text);
+    font: 16px/1.6 Inter, Segoe UI, Arial, sans-serif;
+}
+
+main {
+    max-width: 1180px;
+    margin: auto;
+    padding: 28px 22px 65px;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.brand {
+    font-weight: 800;
+    letter-spacing: .08em;
+}
+
+.brand span { color: var(--cyan); }
+
+button, .btn {
+    border: 1px solid var(--line);
+    background: var(--panel2);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 10px 17px;
+    cursor: pointer;
+    text-decoration: none;
+    font-weight: 700;
+    transition: .2s ease;
+}
+
+button:hover, .btn:hover {
+    border-color: var(--cyan);
+    transform: translateY(-2px);
+}
+
+.hero {
+    padding: 38px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: linear-gradient(120deg, #142f49, #12313b);
+    box-shadow: 0 18px 60px #0005;
+}
+
+.eyebrow {
+    color: var(--cyan);
+    font-size: .78rem;
+    letter-spacing: .16em;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+h1 {
+    font-size: clamp(2.1rem, 5vw, 4rem);
+    line-height: 1.08;
+    margin: 12px 0;
+}
+
+h1 span { color: var(--cyan); }
+
+h2 {
+    margin: 0 0 14px;
+    font-size: 1.5rem;
+}
+
+h3 { margin: 0 0 8px; }
+
+.lead {
+    max-width: 850px;
+    color: #d5e5f2;
+    font-size: 1.1rem;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.tag {
+    border: 1px solid #38617c;
+    border-radius: 999px;
+    padding: 5px 11px;
+    color: #c7edfa;
+    font-size: .82rem;
+}
+
+section { margin-top: 34px; }
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin: 18px 0;
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 21px;
+}
+
+.kpi {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--cyan);
+}
+
+.muted { color: var(--muted); }
+
+.two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.step {
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    padding: 12px 14px;
+    border-radius: 11px;
+}
+
+.arrow {
+    color: var(--cyan);
+    font-weight: 900;
+}
+
+ul { padding-left: 20px; }
+li { margin-bottom: 7px; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .92rem;
+}
+
+th, td {
+    text-align: left;
+    padding: 11px;
+    border-bottom: 1px solid var(--line);
+}
+
+th {
+    color: var(--cyan);
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+}
+
+td { color: #e0edf7; }
+
+.status {
+    color: var(--gold);
+    font-weight: 700;
+}
+
+.sql {
+    background: #081522;
+    border: 1px solid var(--line);
+    padding: 18px;
+    border-radius: 14px;
+    overflow: auto;
+    color: #b9eafa;
+    font: .88rem/1.6 Consolas, monospace;
+}
+
+.note {
+    border-left: 3px solid var(--gold);
+    padding: 13px 16px;
+    background: #30271955;
+    color: #f4dfc4;
+    border-radius: 0 12px 12px 0;
+    margin-top: 30px;
+}
+
+.footer {
+    margin-top: 42px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+}
+
+.gallery figure {
+    margin: 0;
+    padding: 12px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    min-width: 0;
+}
+
+.gallery figure:first-child { grid-column: 1 / -1; }
+
+.gallery img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+.gallery figcaption {
+    margin-top: 9px;
+    color: var(--muted);
+    font-size: .9rem;
+}
+
+[hidden] { display: none !important; }
+
+@media(max-width: 760px) {
+    .grid, .two, .gallery { grid-template-columns: 1fr; }
+    .gallery figure:first-child { grid-column: auto; }
+    .hero { padding: 24px; }
+    .top { align-items: flex-start; }
+    main { padding: 20px 15px 45px; }
+    table { font-size: .82rem; }
+    .table-wrap { overflow-x: auto; }
+}
 </style>
 </head>
-<body><main>
-<header class="top"><div class="brand">DIEGO <span>QUIÑONES</span> · PROJECT LAB</div><button id="lang" aria-label="Change language">EN / ES</button></header>
+
+<body>
+<main>
+
+<header class="top">
+    <div class="brand">DIEGO <span>QUIÑONES</span> · PROJECT LAB</div>
+    <button id="lang" type="button" aria-label="Change language">EN / ES</button>
+</header>
+
+<!-- ==================== SPANISH ==================== -->
+
 <div id="es">
+
 <section class="hero" style="margin-top:0">
-<div class="eyebrow">Proyecto demostrativo · Datos sintéticos</div>
-<h1>MUREX DataMart <span>& Financial Reporting</span></h1>
-<p class="lead">Simulación técnica de un flujo de datos financieros: integración de operaciones, referencias, precios y flujos de caja para construir reportería, conciliaciones y controles de calidad con SQL.</p>
-<div class="tags"><span class="tag">PostgreSQL</span><span class="tag">SQL</span><span class="tag">DataMart</span><span class="tag">Financial Reporting</span><span class="tag">Data Quality</span></div>
+    <div class="eyebrow">Proyecto demostrativo · Datos sintéticos</div>
+
+    <h1>MUREX DataMart <span>& Financial Reporting</span></h1>
+
+    <p class="lead">
+        Desarrollo de una solución analítica financiera que integra operaciones,
+        instrumentos, contrapartes, precios de mercado y flujos de caja.
+        Incluye transformación de datos, reportería financiera, conciliación,
+        controles de calidad y monitoreo de riesgo de contrapartes.
+    </p>
+
+    <div class="tags">
+        <span class="tag">Python</span>
+        <span class="tag">Flask</span>
+        <span class="tag">DuckDB</span>
+        <span class="tag">SQL</span>
+        <span class="tag">JavaScript</span>
+        <span class="tag">Chart.js</span>
+        <span class="tag">Data Engineering</span>
+    </div>
 </section>
-<section><h2>Resumen del conjunto de datos</h2><div class="grid">
-<div class="card"><div class="kpi">8</div><b>Operaciones sintéticas</b><div class="muted">Incluye operaciones activas y canceladas</div></div>
-<div class="card"><div class="kpi">7</div><b>Flujos de caja</b><div class="muted">Liquidados, pendientes y parciales</div></div>
-<div class="card"><div class="kpi">2</div><b>Casos de revisión</b><div class="muted">Diferencia de liquidación y flujo asociado a operación cancelada</div></div>
-</div></section>
-<section><h2>Arquitectura lógica</h2><div class="card"><div class="flow"><div class="step">Operaciones</div><div class="step">Contrapartes</div><div class="step">Instrumentos</div><div class="step">Precios</div><div class="step">Flujos de caja</div></div><p class="arrow">↓ Integración y validación SQL ↓</p><div class="flow"><div class="step">Modelo DataMart</div><span class="arrow">→</span><div class="step">Vistas de reportería</div><span class="arrow">→</span><div class="step">Controles y conciliación</div></div></div></section>
-<section class="two"><div class="card"><h2>Controles implementados</h2><ul><li>Claves primarias, foráneas y referencias únicas.</li><li>Validaciones de estados, fechas y nominales.</li><li>Conciliación entre importes esperados y liquidados.</li><li>Detección de diferencias y casos para revisión.</li><li>Identificación de operaciones activas sin precio.</li></ul></div>
-<div class="card"><h2>Salidas de reportería</h2><ul><li>Trade blotter enriquecido.</li><li>Posición diaria por libro, producto y moneda.</li><li>Estado y variación de flujos de caja.</li><li>Registro de excepciones de calidad.</li><li>Consulta de exposición nominal ilustrativa.</li></ul></div></section>
-<section><h2>Muestra de conciliación</h2><div class="card"><table><thead><tr><th>Flujo</th><th>Moneda</th><th>Esperado</th><th>Liquidado</th><th>Resultado</th></tr></thead><tbody>
-<tr><td>CF0001</td><td>USD</td><td>250,000.00</td><td>250,000.00</td><td>Matched</td></tr>
-<tr><td>CF0002</td><td>EUR</td><td>180,000.00</td><td>—</td><td class="status">Pending</td></tr>
-<tr><td>CF0003</td><td>COP</td><td>500,000,000.00</td><td>499,500,000.00</td><td class="status">Partial / Review</td></tr>
-<tr><td>CF0005</td><td>USD</td><td>-125,000.00</td><td>-125,000.00</td><td>Matched</td></tr>
-</tbody></table></div></section>
-<section><h2>Ejemplo SQL</h2><pre class="sql">SELECT
+
+<section>
+    <h2>Resumen del proyecto</h2>
+
+    <div class="grid">
+        <div class="card">
+            <div class="kpi">7</div>
+            <b>Flujos de caja</b>
+            <div class="muted">Liquidaciones conciliadas, parciales y pendientes</div>
+        </div>
+
+        <div class="card">
+            <div class="kpi">4</div>
+            <b>Contrapartes</b>
+            <div class="muted">Exposición financiera y seguimiento por moneda</div>
+        </div>
+
+        <div class="card">
+            <div class="kpi">3</div>
+            <b>Alertas de riesgo</b>
+            <div class="muted">Utilización de límites en nivel de advertencia</div>
+        </div>
+    </div>
+
+    <p class="muted">
+        Indicadores correspondientes al conjunto de datos demostrativo
+        utilizado en la validación del dashboard.
+    </p>
+</section>
+
+<section>
+    <h2>Arquitectura de la solución</h2>
+
+    <div class="card">
+        <div class="flow">
+            <div class="step">Trades CSV</div>
+            <div class="step">Counterparties CSV</div>
+            <div class="step">Instruments CSV</div>
+            <div class="step">Market Prices CSV</div>
+            <div class="step">Cashflows CSV</div>
+        </div>
+
+        <p class="arrow">↓ Ingesta, transformación y validación ↓</p>
+
+        <div class="flow">
+            <div class="step">Python</div>
+            <span class="arrow">→</span>
+            <div class="step">DuckDB DataMart</div>
+            <span class="arrow">→</span>
+            <div class="step">SQL Reporting Views</div>
+        </div>
+
+        <p class="arrow">↓ Exposición de reportes ↓</p>
+
+        <div class="flow">
+            <div class="step">Flask API</div>
+            <span class="arrow">→</span>
+            <div class="step">HTML / CSS / JavaScript</div>
+            <span class="arrow">→</span>
+            <div class="step">Chart.js Dashboard</div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <h2>Dashboard en funcionamiento</h2>
+    <p class="muted">Capturas reales de la aplicación durante la validación funcional con datos sintéticos.</p>
+
+    <div class="gallery">
+        <figure>
+            <img src="assets/dashboard-overview.webp" alt="Dashboard MUREX: indicadores generales y análisis financiero" loading="lazy">
+            <figcaption><b>Overview & Financial Analytics</b> — indicadores de conciliación, posiciones y análisis financiero.</figcaption>
+        </figure>
+
+        <figure>
+            <img src="assets/counterparty-risk.webp" alt="Análisis de riesgo de contraparte y alertas de límites" loading="lazy">
+            <figcaption><b>Counterparty Risk & Treasury Risk Alerts</b> — exposición, límites y alertas por contraparte y moneda.</figcaption>
+        </figure>
+
+        <figure>
+            <img src="assets/cashflow-reconciliation.webp" alt="Conciliación de flujos de caja, resumen y calidad de datos" loading="lazy">
+            <figcaption><b>Cashflow Reconciliation</b> — flujos conciliados, parciales, pendientes y excepciones de calidad.</figcaption>
+        </figure>
+    </div>
+</section>
+
+<section class="two">
+    <div class="card">
+        <h2>Procesamiento y controles</h2>
+        <ul>
+            <li>Integración de fuentes de datos financieras sintéticas.</li>
+            <li>Transformaciones y vistas de reportería SQL.</li>
+            <li>Validación de referencias y calidad de datos.</li>
+            <li>Conciliación de importes esperados y liquidados.</li>
+            <li>Identificación de diferencias y excepciones.</li>
+            <li>Monitoreo de exposición y límites por moneda.</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>Salidas de reportería</h2>
+        <ul>
+            <li>Trade Blotter.</li>
+            <li>Daily Position.</li>
+            <li>Cashflow Reconciliation.</li>
+            <li>Reconciliation Summary.</li>
+            <li>Data Quality.</li>
+            <li>Financial Analytics.</li>
+            <li>Counterparty Exposure & Risk.</li>
+        </ul>
+    </div>
+</section>
+
+<section>
+    <h2>Monitoreo de riesgo de contrapartes</h2>
+
+    <div class="card">
+        <p>
+            El módulo compara la exposición financiera con límites ilustrativos
+            configurados de manera independiente para cada contraparte y moneda.
+        </p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Contraparte</th>
+                        <th>Moneda</th>
+                        <th>Utilización</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Rio Plata Energy</td>
+                        <td>COP</td>
+                        <td>89.55%</td>
+                        <td class="status">WARNING</td>
+                    </tr>
+                    <tr>
+                        <td>Northstar Capital Ltd</td>
+                        <td>EUR</td>
+                        <td>88.36%</td>
+                        <td class="status">WARNING</td>
+                    </tr>
+                    <tr>
+                        <td>Andes Commercial Bank</td>
+                        <td>USD</td>
+                        <td>93.75%</td>
+                        <td class="status">WARNING</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="muted">
+            Umbral de advertencia ilustrativo del 80%.
+            Estos límites no representan límites de crédito reales aprobados.
+        </p>
+    </div>
+</section>
+
+<section>
+    <h2>Ejemplo de conciliación</h2>
+
+    <div class="card table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Flujo</th>
+                    <th>Moneda</th>
+                    <th>Esperado</th>
+                    <th>Liquidado</th>
+                    <th>Resultado</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>CF0001</td>
+                    <td>USD</td>
+                    <td>250,000.00</td>
+                    <td>250,000.00</td>
+                    <td>Matched</td>
+                </tr>
+                <tr>
+                    <td>CF0002</td>
+                    <td>EUR</td>
+                    <td>180,000.00</td>
+                    <td>0.00</td>
+                    <td class="status">Not Settled</td>
+                </tr>
+                <tr>
+                    <td>CF0003</td>
+                    <td>COP</td>
+                    <td>500,000,000.00</td>
+                    <td>499,500,000.00</td>
+                    <td class="status">Partial Settlement</td>
+                </tr>
+                <tr>
+                    <td>CF0005</td>
+                    <td>USD</td>
+                    <td>-125,000.00</td>
+                    <td>-125,000.00</td>
+                    <td>Matched</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section>
+    <h2>Ejemplo SQL</h2>
+
+    <pre class="sql">SELECT
     cashflow_id,
+    counterparty_name,
+    currency,
     expected_amount,
     settled_amount,
-    COALESCE(settled_amount, 0) - expected_amount AS variance,
-    CASE
-      WHEN settlement_status = 'EXPECTED' THEN 'PENDING'
-      WHEN settlement_status = 'PARTIAL' THEN 'PARTIAL / REVIEW'
-      WHEN ABS(COALESCE(settled_amount, 0) - expected_amount) &lt;= 0.01
-        THEN 'MATCHED'
-      ELSE 'MISMATCH / REVIEW'
-    END AS reconciliation_result
-FROM vw_cashflow_reconciliation;</pre></section>
-<div class="note"><b>Alcance y transparencia:</b> proyecto independiente con datos totalmente ficticios. No utiliza extractos reales, no reproduce el esquema propietario de MUREX y no representa una metodología de valoración de producción. La lógica de valoración es simplificada y solo ilustra un join y un cálculo.</div>
-<section><h2>Repositorio y documentación</h2><div class="card"><p>El paquete técnico incluye DDL, datos semilla, vistas SQL, consultas de control, diccionario de datos, casos de prueba y guía operativa.</p><p><a class="btn" href="https://github.com/Diquinon/murex-datamart-financial-reporting-demo" target="_blank" rel="noopener">Ver repositorio GitHub ↗</a></p></div></section>
+    outstanding_amount,
+    reconciliation_result
+FROM core.vw_cashflow_reconciliation
+ORDER BY due_date;</pre>
+
+    <p class="muted">
+        Consulta ilustrativa de la vista de conciliación del DataMart.
+    </p>
+</section>
+
+<div class="note">
+    <b>Alcance y transparencia:</b>
+    proyecto independiente con datos totalmente ficticios.
+    No utiliza extractos reales, no reproduce el esquema propietario
+    de MUREX y no representa una metodología de valoración de producción.
+    Los límites de riesgo y las reglas de valoración son demostrativos.
 </div>
+
+<section>
+    <h2>Repositorio y documentación</h2>
+
+    <div class="card">
+        <p>
+            El repositorio contiene scripts SQL, datos CSV, procesos Python,
+            base de datos DuckDB, API Flask, dashboard y documentación técnica.
+        </p>
+
+        <p>
+            <a class="btn"
+               href="https://github.com/Diquinon/diego-quinones-portfolio/tree/main/projects/murex"
+               target="_blank"
+               rel="noopener">
+                Ver repositorio GitHub ↗
+            </a>
+        </p>
+    </div>
+</section>
+
+</div>
+
+<!-- ==================== ENGLISH ==================== -->
+
 <div id="en" hidden>
-<section class="hero" style="margin-top:0"><div class="eyebrow">Demonstration project · Synthetic data</div><h1>MUREX DataMart <span>& Financial Reporting</span></h1><p class="lead">A technical simulation of a financial data workflow: integrating trades, reference data, prices and cashflows to build SQL reporting, reconciliations and data-quality controls.</p><div class="tags"><span class="tag">PostgreSQL</span><span class="tag">SQL</span><span class="tag">DataMart</span><span class="tag">Financial Reporting</span><span class="tag">Data Quality</span></div></section>
-<section><h2>Dataset overview</h2><div class="grid"><div class="card"><div class="kpi">8</div><b>Synthetic trades</b><div class="muted">Active and cancelled records</div></div><div class="card"><div class="kpi">7</div><b>Cashflows</b><div class="muted">Settled, pending and partial</div></div><div class="card"><div class="kpi">2</div><b>Review cases</b><div class="muted">Settlement variance and cashflow linked to a cancelled trade</div></div></div></section>
-<section><h2>Logical architecture</h2><div class="card"><div class="flow"><div class="step">Trades</div><div class="step">Counterparties</div><div class="step">Instruments</div><div class="step">Prices</div><div class="step">Cashflows</div></div><p class="arrow">↓ SQL integration and validation ↓</p><div class="flow"><div class="step">DataMart model</div><span class="arrow">→</span><div class="step">Reporting views</div><span class="arrow">→</span><div class="step">Controls & reconciliation</div></div></div></section>
-<section class="two"><div class="card"><h2>Implemented controls</h2><ul><li>Primary, foreign and unique keys.</li><li>Status, date and notional validations.</li><li>Expected-versus-settled reconciliation.</li><li>Variance detection and review cases.</li><li>Active trades missing a market price.</li></ul></div><div class="card"><h2>Reporting outputs</h2><ul><li>Enriched trade blotter.</li><li>Daily position by book, product and currency.</li><li>Cashflow status and variance.</li><li>Data-quality exception register.</li><li>Illustrative notional exposure query.</li></ul></div></section>
-<section><h2>Reconciliation sample</h2><div class="card"><table><thead><tr><th>Cashflow</th><th>Currency</th><th>Expected</th><th>Settled</th><th>Result</th></tr></thead><tbody><tr><td>CF0001</td><td>USD</td><td>250,000.00</td><td>250,000.00</td><td>Matched</td></tr><tr><td>CF0002</td><td>EUR</td><td>180,000.00</td><td>—</td><td class="status">Pending</td></tr><tr><td>CF0003</td><td>COP</td><td>500,000,000.00</td><td>499,500,000.00</td><td class="status">Partial / Review</td></tr><tr><td>CF0005</td><td>USD</td><td>-125,000.00</td><td>-125,000.00</td><td>Matched</td></tr></tbody></table></div></section>
-<section><h2>SQL example</h2><pre class="sql">SELECT cashflow_id, expected_amount, settled_amount,
-       COALESCE(settled_amount, 0) - expected_amount AS variance
-FROM vw_cashflow_reconciliation
-WHERE reconciliation_result &lt;&gt; 'MATCHED';</pre></section>
-<div class="note"><b>Scope and transparency:</b> independent project with fully synthetic data. It does not use real extracts, reproduce the proprietary MUREX schema or represent a production valuation methodology. Valuation logic is simplified for demonstration only.</div>
-<section><h2>Repository and documentation</h2><div class="card"><p>The technical package includes DDL, seed data, SQL views, control queries, data dictionary, test cases and an operating guide.</p><p><a class="btn" href="https://github.com/Diquinon/murex-datamart-financial-reporting-demo" target="_blank" rel="noopener">Open GitHub repository ↗</a></p></div></section>
+
+<section class="hero" style="margin-top:0">
+    <div class="eyebrow">Demonstration project · Synthetic data</div>
+
+    <h1>MUREX DataMart <span>& Financial Reporting</span></h1>
+
+    <p class="lead">
+        Development of a financial analytical solution integrating trades,
+        instruments, counterparties, market prices and cashflows.
+        It includes data transformation, financial reporting, reconciliation,
+        data-quality controls and counterparty risk monitoring.
+    </p>
+
+    <div class="tags">
+        <span class="tag">Python</span>
+        <span class="tag">Flask</span>
+        <span class="tag">DuckDB</span>
+        <span class="tag">SQL</span>
+        <span class="tag">JavaScript</span>
+        <span class="tag">Chart.js</span>
+        <span class="tag">Data Engineering</span>
+    </div>
+</section>
+
+<section>
+    <h2>Project Overview</h2>
+
+    <div class="grid">
+        <div class="card">
+            <div class="kpi">7</div>
+            <b>Cashflows</b>
+            <div class="muted">Matched, partially settled and pending payments</div>
+        </div>
+
+        <div class="card">
+            <div class="kpi">4</div>
+            <b>Counterparties</b>
+            <div class="muted">Financial exposure monitoring by currency</div>
+        </div>
+
+        <div class="card">
+            <div class="kpi">3</div>
+            <b>Risk Alerts</b>
+            <div class="muted">Credit-limit utilization at warning level</div>
+        </div>
+    </div>
+
+    <p class="muted">
+        Indicators correspond to the synthetic dataset used
+        during dashboard validation.
+    </p>
+</section>
+
+<section>
+    <h2>Solution Architecture</h2>
+
+    <div class="card">
+        <div class="flow">
+            <div class="step">Trades CSV</div>
+            <div class="step">Counterparties CSV</div>
+            <div class="step">Instruments CSV</div>
+            <div class="step">Market Prices CSV</div>
+            <div class="step">Cashflows CSV</div>
+        </div>
+
+        <p class="arrow">↓ Data ingestion, transformation and validation ↓</p>
+
+        <div class="flow">
+            <div class="step">Python</div>
+            <span class="arrow">→</span>
+            <div class="step">DuckDB DataMart</div>
+            <span class="arrow">→</span>
+            <div class="step">SQL Reporting Views</div>
+        </div>
+
+        <p class="arrow">↓ Reporting delivery ↓</p>
+
+        <div class="flow">
+            <div class="step">Flask API</div>
+            <span class="arrow">→</span>
+            <div class="step">HTML / CSS / JavaScript</div>
+            <span class="arrow">→</span>
+            <div class="step">Chart.js Dashboard</div>
+        </div>
+    </div>
+</section>
+
+<section>
+    <h2>Dashboard in Action</h2>
+    <p class="muted">Actual application screenshots captured during functional validation with synthetic data.</p>
+
+    <div class="gallery">
+        <figure>
+            <img src="assets/dashboard-overview.webp" alt="MUREX dashboard overview and financial analytics" loading="lazy">
+            <figcaption><b>Overview & Financial Analytics</b> — reconciliation indicators, positions and financial analysis.</figcaption>
+        </figure>
+
+        <figure>
+            <img src="assets/counterparty-risk.webp" alt="Counterparty risk analysis and limit alerts" loading="lazy">
+            <figcaption><b>Counterparty Risk & Treasury Risk Alerts</b> — exposure, limits and alerts by counterparty and currency.</figcaption>
+        </figure>
+
+        <figure>
+            <img src="assets/cashflow-reconciliation.webp" alt="Cashflow reconciliation, summary and data quality" loading="lazy">
+            <figcaption><b>Cashflow Reconciliation</b> — matched, partially settled, pending cashflows and data-quality exceptions.</figcaption>
+        </figure>
+    </div>
+</section>
+
+<section class="two">
+    <div class="card">
+        <h2>Data Processing & Controls</h2>
+        <ul>
+            <li>Integration of synthetic financial data sources.</li>
+            <li>SQL transformations and reporting views.</li>
+            <li>Reference-data and data-quality validation.</li>
+            <li>Expected-versus-settled reconciliation.</li>
+            <li>Variance and exception identification.</li>
+            <li>Counterparty exposure and limit monitoring by currency.</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>Reporting Outputs</h2>
+        <ul>
+            <li>Trade Blotter.</li>
+            <li>Daily Position.</li>
+            <li>Cashflow Reconciliation.</li>
+            <li>Reconciliation Summary.</li>
+            <li>Data Quality.</li>
+            <li>Financial Analytics.</li>
+            <li>Counterparty Exposure & Risk.</li>
+        </ul>
+    </div>
+</section>
+
+<section>
+    <h2>Counterparty Risk Monitoring</h2>
+
+    <div class="card">
+        <p>
+            The risk module compares financial exposure against illustrative
+            limits configured separately for each counterparty and currency.
+        </p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Counterparty</th>
+                        <th>Currency</th>
+                        <th>Utilization</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Rio Plata Energy</td>
+                        <td>COP</td>
+                        <td>89.55%</td>
+                        <td class="status">WARNING</td>
+                    </tr>
+                    <tr>
+                        <td>Northstar Capital Ltd</td>
+                        <td>EUR</td>
+                        <td>88.36%</td>
+                        <td class="status">WARNING</td>
+                    </tr>
+                    <tr>
+                        <td>Andes Commercial Bank</td>
+                        <td>USD</td>
+                        <td>93.75%</td>
+                        <td class="status">WARNING</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="muted">
+            Illustrative warning threshold of 80%.
+            These limits do not represent real approved credit limits.
+        </p>
+    </div>
+</section>
+
+<section>
+    <h2>Reconciliation Sample</h2>
+
+    <div class="card table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Cashflow</th>
+                    <th>Currency</th>
+                    <th>Expected</th>
+                    <th>Settled</th>
+                    <th>Result</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>CF0001</td>
+                    <td>USD</td>
+                    <td>250,000.00</td>
+                    <td>250,000.00</td>
+                    <td>Matched</td>
+                </tr>
+                <tr>
+                    <td>CF0002</td>
+                    <td>EUR</td>
+                    <td>180,000.00</td>
+                    <td>0.00</td>
+                    <td class="status">Not Settled</td>
+                </tr>
+                <tr>
+                    <td>CF0003</td>
+                    <td>COP</td>
+                    <td>500,000,000.00</td>
+                    <td>499,500,000.00</td>
+                    <td class="status">Partial Settlement</td>
+                </tr>
+                <tr>
+                    <td>CF0005</td>
+                    <td>USD</td>
+                    <td>-125,000.00</td>
+                    <td>-125,000.00</td>
+                    <td>Matched</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section>
+    <h2>SQL Example</h2>
+
+    <pre class="sql">SELECT
+    cashflow_id,
+    counterparty_name,
+    currency,
+    expected_amount,
+    settled_amount,
+    outstanding_amount,
+    reconciliation_result
+FROM core.vw_cashflow_reconciliation
+ORDER BY due_date;</pre>
+
+    <p class="muted">
+        Illustrative query against the DataMart reconciliation view.
+    </p>
+</section>
+
+<div class="note">
+    <b>Scope and transparency:</b>
+    independent project using fully synthetic data.
+    It does not use real extracts, reproduce the proprietary MUREX schema
+    or represent a production valuation methodology.
+    Risk limits and valuation rules are illustrative.
 </div>
-<footer class="footer"><span>Diego Quiñones Martínez · Data Engineering · Financial Data</span><span>Portfolio demonstration · Synthetic data only</span></footer>
+
+<section>
+    <h2>Repository and Documentation</h2>
+
+    <div class="card">
+        <p>
+            The repository includes SQL scripts, CSV data, Python processes,
+            DuckDB database, Flask API, dashboard and technical documentation.
+        </p>
+
+        <p>
+            <a class="btn"
+               href="https://github.com/Diquinon/diego-quinones-portfolio/tree/main/projects/murex"
+               target="_blank"
+               rel="noopener">
+                Open GitHub Repository ↗
+            </a>
+        </p>
+    </div>
+</section>
+
+</div>
+
+<footer class="footer">
+    <span>Diego Quiñones Martínez · Data Engineering · Financial Data</span>
+    <span>Portfolio demonstration · Synthetic data only</span>
+</footer>
+
 </main>
+
 <script>
-const btn=document.getElementById('lang'),es=document.getElementById('es'),en=document.getElementById('en');
-btn.addEventListener('click',()=>{const showEnglish=en.hidden;en.hidden=!showEnglish;es.hidden=showEnglish;document.documentElement.lang=showEnglish?'en':'es';});
-</script></body></html>
+const btn = document.getElementById("lang");
+const es = document.getElementById("es");
+const en = document.getElementById("en");
+
+btn.addEventListener("click", () => {
+    const showEnglish = en.hidden;
+
+    en.hidden = !showEnglish;
+    es.hidden = showEnglish;
+
+    document.documentElement.lang = showEnglish ? "en" : "es";
+});
+</script>
+
+</body>
+</html>

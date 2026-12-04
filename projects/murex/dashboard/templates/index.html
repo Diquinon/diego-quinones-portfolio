@@ -1,0 +1,715 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Murex | Treasury Reporting</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <style>
+        /* Back to Top */
+        #back-to-top {
+            position: fixed;
+            right: 26px;
+            bottom: 26px;
+            width: 48px;
+            height: 48px;
+            padding: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 1px solid rgba(57, 198, 232, 0.35);
+            background: #39c6e8;
+            color: #0b1220;
+            font-size: 24px;
+            font-weight: 800;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+            z-index: 999;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        #back-to-top:hover {
+            background: #75def5;
+            transform: translateY(-3px);
+        }
+
+        #back-to-top.visible {
+            display: flex;
+        }
+
+        @media (max-width: 600px) {
+            #back-to-top {
+                right: 16px;
+                bottom: 16px;
+                width: 44px;
+                height: 44px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">M</div>
+
+            <div>
+                <h2>MUREX</h2>
+                <span>DATAMART REPORTING</span>
+            </div>
+        </div>
+
+        <div class="menu-label">MAIN MENU</div>
+
+        <nav>
+            <a href="#overview" class="nav-item active">▦ Overview</a>
+            <a href="#settlement-overview" class="nav-item">◉ Settlement Overview</a>
+            <a href="#analytics" class="nav-item">▥ Financial Analytics</a>
+            <a href="#counterparty-risk" class="nav-item">◈ Counterparty Risk</a>
+            <a href="#trades" class="nav-item">⇄ Trade Blotter</a>
+            <a href="#positions" class="nav-item">▤ Daily Position</a>
+            <a href="#cashflows" class="nav-item">⇅ Cashflow Reconciliation</a>
+            <a href="#summary" class="nav-item">◫ Reconciliation Summary</a>
+            <a href="#quality" class="nav-item">⚠ Data Quality</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            Database Connected
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <!-- HEADER -->
+
+        <header class="topbar">
+
+            <div>
+                <span class="breadcrumb">Treasury / Reporting</span>
+                <h1>Financial Reporting Dashboard</h1>
+                <p>Trading, positions and settlement monitoring</p>
+            </div>
+
+            <div class="topbar-right">
+                <span id="last-update">Loading...</span>
+
+                <button onclick="loadDashboard()">
+                    ↻ Refresh
+                </button>
+            </div>
+
+        </header>
+
+
+        <!-- OVERVIEW -->
+
+        <section id="overview">
+
+            <div class="section-title">
+                <h2>Overview</h2>
+                <span>Portfolio performance indicators</span>
+            </div>
+
+            <div class="kpi-grid">
+
+                <div class="kpi-card">
+                    <span>Total Cashflows</span>
+                    <h2 id="total-cashflows">--</h2>
+                    <small>Registered cashflows</small>
+                </div>
+
+                <div class="kpi-card success">
+                    <span>Matched Cashflows</span>
+                    <h2 id="matched-cashflows">--</h2>
+                    <small>Successfully reconciled</small>
+                </div>
+
+                <div class="kpi-card warning">
+                    <span>Partial Settlement</span>
+                    <h2 id="partial-cashflows">--</h2>
+                    <small>Partially settled</small>
+                </div>
+
+                <div class="kpi-card danger">
+                    <span>Pending Cashflows</span>
+                    <h2 id="pending-cashflows">--</h2>
+                    <small>Awaiting settlement</small>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SETTLEMENT OVERVIEW -->
+
+        <section id="settlement-overview" class="report-section">
+
+            <div class="section-title">
+                <h2>Settlement Overview</h2>
+                <span>Reconciliation status distribution</span>
+            </div>
+
+            <div class="panel">
+
+                <div class="status-grid">
+
+                    <div>
+                        <span class="legend green"></span>
+                        Matched
+                        <strong id="matched-label">0</strong>
+                    </div>
+
+                    <div>
+                        <span class="legend yellow"></span>
+                        Partial
+                        <strong id="partial-label">0</strong>
+                    </div>
+
+                    <div>
+                        <span class="legend red"></span>
+                        Pending
+                        <strong id="pending-label">0</strong>
+                    </div>
+
+                </div>
+
+                <div class="progress-track">
+                    <div id="matched-bar" class="progress matched"></div>
+                    <div id="partial-bar" class="progress partial"></div>
+                    <div id="pending-bar" class="progress pending"></div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FINANCIAL ANALYTICS -->
+
+        <section id="analytics" class="report-section">
+
+            <div class="section-title">
+                <h2>Financial Analytics</h2>
+                <span>Portfolio risk and settlement analysis</span>
+            </div>
+
+            <div class="panel chart-panel">
+                <h3>Settlement Distribution</h3>
+                <div class="chart-container">
+                    <canvas id="settlement-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel chart-panel">
+                <h3>Daily Position Analysis</h3>
+                <div class="chart-container">
+                    <canvas id="positions-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel chart-panel">
+                <h3>Cashflow Analysis</h3>
+                <div class="chart-container">
+                    <canvas id="cashflow-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="panel chart-panel">
+                <h3>Counterparty Exposure</h3>
+                <div class="chart-container">
+                    <canvas id="counterparty-chart"></canvas>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- COUNTERPARTY RISK ANALYSIS -->
+
+        <section id="counterparty-risk" class="report-section">
+
+            <div class="section-title">
+                <h2>Counterparty Risk Analysis</h2>
+                <span>Credit exposure and limit monitoring</span>
+            </div>
+
+
+            <!-- RISK KPI CARDS -->
+
+            <div class="kpi-grid">
+
+                <div class="kpi-card">
+                    <span>Total Counterparties</span>
+                    <h2 id="risk-counterparties">--</h2>
+                    <small>Unique active counterparties</small>
+                </div>
+
+                <div class="kpi-card">
+                    <span>Currencies Monitored</span>
+                    <h2 id="risk-exposure">--</h2>
+                    <small>COP, EUR and USD monitored separately</small>
+                </div>
+
+                <div class="kpi-card warning">
+                    <span>Warning Alerts</span>
+                    <h2 id="risk-warnings">--</h2>
+                    <small>Limit utilization at or above 80%</small>
+                </div>
+
+                <div class="kpi-card danger">
+                    <span>Critical Alerts</span>
+                    <h2 id="risk-critical">--</h2>
+                    <small>Limit utilization at or above 100%</small>
+                </div>
+
+                <div class="kpi-card">
+                    <span>No Limit Alerts</span>
+                    <h2 id="risk-no-limit">--</h2>
+                    <small>Exposure without configured limit</small>
+                </div>
+
+            </div>
+
+
+            <!-- RISK CHARTS -->
+
+            <div class="risk-chart-grid">
+
+                <div class="panel chart-panel">
+                    <h3>Counterparty Limit Utilization</h3>
+
+                    <div class="chart-container">
+                        <canvas id="risk-utilization-chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel chart-panel">
+                    <h3>Risk Status Distribution</h3>
+
+                    <div class="chart-container">
+                        <canvas id="risk-status-chart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <!-- RISK EXPOSURE TABLE -->
+
+            <div class="panel table-panel">
+
+                <h3>Counterparty Exposure &amp; Limits</h3>
+
+                <!-- FILTERS -->
+
+                <div class="risk-filters">
+
+                    <div class="filter-group">
+                        <label for="risk-filter-counterparty">
+                            Counterparty
+                        </label>
+
+                        <select id="risk-filter-counterparty">
+                            <option value="">All Counterparties</option>
+                        </select>
+                    </div>
+
+
+                    <div class="filter-group">
+                        <label for="risk-filter-currency">
+                            Currency
+                        </label>
+
+                        <select id="risk-filter-currency">
+                            <option value="">All Currencies</option>
+                            <option value="COP">COP</option>
+                            <option value="EUR">EUR</option>
+                            <option value="USD">USD</option>
+                        </select>
+                    </div>
+
+
+                    <div class="filter-group">
+                        <label for="risk-filter-status">
+                            Risk Status
+                        </label>
+
+                        <select id="risk-filter-status">
+                            <option value="">All Risk Statuses</option>
+                            <option value="NORMAL">NORMAL</option>
+                            <option value="WARNING">WARNING</option>
+                            <option value="CRITICAL">CRITICAL</option>
+                            <option value="NO_LIMIT">NO LIMIT</option>
+                        </select>
+                    </div>
+
+
+                    <div class="filter-group filter-button-group">
+                        <label>&nbsp;</label>
+
+                        <button
+                            type="button"
+                            id="risk-filter-reset">
+                            Reset Filters
+                        </button>
+                    </div>
+
+                </div>
+
+
+                <!-- FILTER SUMMARY -->
+
+                <div class="risk-filter-summary">
+                    <span id="risk-filter-count">
+                        Showing all records
+                    </span>
+                </div>
+
+
+                <!-- EXPOSURE TABLE -->
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Counterparty</th>
+                                <th>Country</th>
+                                <th>Currency</th>
+                                <th>Exposure</th>
+                                <th>Approved Limit</th>
+                                <th>Utilization</th>
+                                <th>Available Limit</th>
+                                <th>Risk Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="risk-table">
+                            <tr>
+                                <td colspan="8">
+                                    Waiting for risk data...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- TREASURY RISK ALERT MONITORING -->
+
+            <div class="panel table-panel">
+
+                <div class="section-title">
+                    <h3>Treasury Risk Alerts</h3>
+                    <span>Prioritized credit limit exceptions</span>
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Counterparty</th>
+                                <th>Currency</th>
+                                <th>Exposure</th>
+                                <th>Approved Limit</th>
+                                <th>Utilization</th>
+                                <th>Risk Status</th>
+                                <th>Alert Description</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="risk-alert-table">
+                            <tr>
+                                <td colspan="7">
+                                    Waiting for risk alerts...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+            <!-- RISK DATA NOTE -->
+
+            <p class="risk-data-note">
+                Risk limits are currently configured with TEST data.
+                Exposure and limit utilization are monitored separately
+                by currency. The 80% warning threshold is provisional.
+                No Limit alerts identify exposure without a configured
+                approved limit.
+            </p>
+
+        </section>
+
+
+        <!-- TRADE BLOTTER -->
+
+        <section id="trades" class="report-section">
+
+            <div class="section-title">
+                <h2>Trade Blotter</h2>
+                <span>Executed trading activity</span>
+            </div>
+
+            <div class="panel table-panel">
+
+                <div class="table-wrapper">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Trade ID</th>
+                                <th>Trade Date</th>
+                                <th>Book</th>
+                                <th>Counterparty</th>
+                                <th>Product</th>
+                                <th>Currency</th>
+                                <th>Notional</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="trades-table"></tbody>
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- DAILY POSITION -->
+
+        <section id="positions" class="report-section">
+
+            <div class="section-title">
+                <h2>Daily Position</h2>
+                <span>Portfolio exposure by book and currency</span>
+            </div>
+
+            <div class="panel table-panel">
+
+                <div class="table-wrapper">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Book</th>
+                                <th>Product</th>
+                                <th>Currency</th>
+                                <th>Active Trades</th>
+                                <th>Net Notional</th>
+                                <th>Market Value</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="positions-table"></tbody>
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- CASHFLOW RECONCILIATION -->
+
+        <section id="cashflows" class="report-section">
+
+            <div class="section-title">
+                <h2>Cashflow Reconciliation</h2>
+                <span>Expected versus settled amounts</span>
+            </div>
+
+            <div class="panel table-panel">
+
+                <div class="table-wrapper">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Cashflow ID</th>
+                                <th>Counterparty</th>
+                                <th>Due Date</th>
+                                <th>Currency</th>
+                                <th>Expected</th>
+                                <th>Settled</th>
+                                <th>Outstanding</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="cashflows-table"></tbody>
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- RECONCILIATION SUMMARY -->
+
+        <section id="summary" class="report-section">
+
+            <div class="section-title">
+                <h2>Reconciliation Summary</h2>
+                <span>Aggregated settlement results</span>
+            </div>
+
+            <div class="panel table-panel">
+
+                <div class="table-wrapper">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Result</th>
+                                <th>Currency</th>
+                                <th>Cashflows</th>
+                                <th>Expected</th>
+                                <th>Settled</th>
+                                <th>Outstanding</th>
+                                <th>Variance</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="summary-table"></tbody>
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- DATA QUALITY -->
+
+        <section id="quality" class="report-section">
+
+            <div class="section-title">
+                <h2>Data Quality</h2>
+                <span>Operational exceptions</span>
+            </div>
+
+            <div class="panel table-panel">
+
+                <div class="table-wrapper">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Exception Type</th>
+                                <th>Business Key</th>
+                                <th>Exception Detail</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="quality-table"></tbody>
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer>
+            Murex Datamart Reporting |
+            Python · Flask · DuckDB · SQL · JavaScript · Chart.js
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- BACK TO TOP BUTTON -->
+
+<button
+    type="button"
+    id="back-to-top"
+    aria-label="Back to top"
+    title="Back to top">
+    ↑
+</button>
+
+
+<!-- JAVASCRIPT LIBRARIES -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+<script>
+    // Back to Top visibility and navigation
+    (function () {
+        const backToTopButton = document.getElementById("back-to-top");
+
+        if (!backToTopButton) {
+            return;
+        }
+
+        function updateBackToTopVisibility() {
+            backToTopButton.classList.toggle(
+                "visible",
+                window.scrollY > 300
+            );
+        }
+
+        window.addEventListener(
+            "scroll",
+            updateBackToTopVisibility,
+            { passive: true }
+        );
+
+        backToTopButton.addEventListener("click", function () {
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        });
+
+        updateBackToTopVisibility();
+    })();
+</script>
+
+</body>
+</html>

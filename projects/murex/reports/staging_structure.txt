@@ -1,0 +1,67 @@
+=======================================================
+MUREX DATAMART - STAGING STRUCTURE
+=======================================================
+
+TABLE: staging.etl_load_audit
+---------------------------------------------
+batch_id                  VARCHAR
+source_file               VARCHAR
+target_table              VARCHAR
+rows_loaded               BIGINT
+load_status               VARCHAR
+loaded_at                 TIMESTAMP
+TOTAL RECORDS: 5
+
+TABLE: staging.raw_cashflows
+---------------------------------------------
+cashflow_id               VARCHAR
+trade_id                  VARCHAR
+due_date                  VARCHAR
+currency                  VARCHAR
+expected_amount           VARCHAR
+settled_amount            VARCHAR
+settlement_status         VARCHAR
+TOTAL RECORDS: 7
+
+TABLE: staging.raw_counterparties
+---------------------------------------------
+counterparty_id           VARCHAR
+counterparty_name         VARCHAR
+counterparty_type         VARCHAR
+country_code              VARCHAR
+TOTAL RECORDS: 4
+
+TABLE: staging.raw_instruments
+---------------------------------------------
+instrument_id             VARCHAR
+product_type              VARCHAR
+instrument_name           VARCHAR
+base_currency             VARCHAR
+quote_currency            VARCHAR
+maturity_date             VARCHAR
+TOTAL RECORDS: 4
+
+TABLE: staging.raw_market_prices
+---------------------------------------------
+price_date                VARCHAR
+instrument_id             VARCHAR
+price_factor              VARCHAR
+price_source              VARCHAR
+TOTAL RECORDS: 4
+
+TABLE: staging.raw_trades
+---------------------------------------------
+trade_id                  VARCHAR
+source_trade_ref          VARCHAR
+trade_date                VARCHAR
+value_date                VARCHAR
+book_code                 VARCHAR
+counterparty_id           VARCHAR
+instrument_id             VARCHAR
+buy_sell                  VARCHAR
+notional                  VARCHAR
+currency                  VARCHAR
+trade_status              VARCHAR
+TOTAL RECORDS: 8
+
+Inspection completed successfully.
